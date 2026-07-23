@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إنقاذ | اختبار الإسعافات الأولية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --white:#ffffff;
+    --red:#C8102E;
+    --red-dark:#8E0B20;
+    --red-tint:#FDF1F2;
+    --ink:#1A1A1A;
+    --gray:#8A8F98;
+    --line:#EFE3E4;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background:var(--white);
+    color:var(--ink);
+    font-family:'Tajawal', sans-serif;
+    min-height:100vh;
+  }
+  body{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  /* شريط تنبيه دائم */
+  .demo-banner{
+    width:100%;
+    background:var(--red);
+    color:#fff;
+    text-align:center;
+    font-family:'Tajawal', sans-serif;
+    font-size:13px;
+    font-weight:500;
+    letter-spacing:.3px;
+    padding:8px 12px;
+  }
+
+  .topbar{
+    width:100%;
+    max-width:560px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:28px 20px 8px;
+  }
+  .logo-icon{
+    width:34px; height:34px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:26px;
+    line-height:1;
+  }
+  .brand{
+    font-family:'Cairo', sans-serif;
+    font-weight:800;
+    font-size:22px;
+    color:var(--ink);
+  }
+
+  main{
+    width:100%;
+    max-width:560px;
+    padding:16px 20px 60px;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .tagline{
+    font-family:'Cairo', sans-serif;
+    font-weight:700;
+    color:var(--red-dark);
+    font-size:14px;
+    margin-bottom:20px;
+  }
+
+  .screen{ display:none; }
+  .screen.active{ display:flex; flex-direction:column; flex:1; }
+
+  /* شاشة الإسم */
+  .hero-card{
+    background:var(--red-tint);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:36px 26px;
+    text-align:center;
+    margin-top:10px;
+  }
+  .hero-card h1{
+    font-family:'Cairo', sans-serif;
+    font-size:26px;
+    font-weight:800;
+    margin-bottom:10px;
+    line-height:1.5;
+  }
+  .hero-card p{
+    color:var(--gray);
+    font-size:15px;
+    line-height:1.9;
+    margin-bottom:26px;
+  }
+  input[type="text"]{
+    width:100%;
+    padding:15px 18px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    font-family:'Tajawal', sans-serif;
+    font-size:16px;
+    background:#fff;
+    outline:none;
+    transition:border-color .15s;
+    text-align:right;
+  }
+  input[type="text"]:focus{ border-color:var(--red); }
+
+  button{
+    font-family:'Cairo', sans-serif;
+    cursor:pointer;
+    border:none;
+  }
+  .btn-primary{
+    width:100%;
+    margin-top:18px;
+    padding:15px;
+    background:var(--red);
+    color:#fff;
+    font-weight:700;
+    font-size:16px;
+    border-radius:12px;
+    transition:background .15s, transform .1s;
+  }
+  .btn-primary:hover{ background:var(--red-dark); }
+  .btn-primary:active{ transform:scale(.98); }
+  .btn-primary:disabled{ background:#E7B6BE; cursor:not-allowed; }
+
+  .btn-secondary{
+    width:100%;
+    margin-top:12px;
+    padding:14px;
+    background:#fff;
+    color:var(--red);
+    font-weight:700;
+    font-size:15px;
+    border-radius:12px;
+    border:1.5px solid var(--red);
+  }
+  .btn-secondary:hover{ background:var(--red-tint); }
+
+  /* شاشة الاختبار */
+  .progress-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:8px;
+    font-size:13px;
+    color:var(--gray);
+    font-weight:500;
+  }
+  .progress-track{
+    width:100%;
+    height:6px;
+    background:var(--line);
+    border-radius:6px;
+    overflow:hidden;
+    margin-bottom:26px;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--red);
+    width:0%;
+    transition:width .35s ease;
+  }
+
+  .question-box{
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:18px;
+    padding:26px 22px;
+    margin-bottom:20px;
+  }
+  .q-number{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:30px; height:30px;
+    background:var(--red);
+    color:#fff;
+    font-family:'Cairo', sans-serif;
+    font-weight:800;
+    font-size:14px;
+    border-radius:8px;
+    margin-bottom:14px;
+  }
+  .q-text{
+    font-family:'Cairo', sans-serif;
+    font-weight:700;
+    font-size:17px;
+    line-height:1.9;
+  }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .option{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    padding:15px 16px;
+    font-size:15px;
+    line-height:1.8;
+    text-align:right;
+    transition:border-color .15s, background .15s;
+  }
+  .option:hover{ border-color:#E7B6BE; background:var(--red-tint); }
+  .option.selected{
+    border-color:var(--red);
+    background:var(--red-tint);
+    font-weight:700;
+  }
+  .option .letter{
+    flex-shrink:0;
+    width:26px; height:26px;
+    border-radius:50%;
+    border:1.5px solid var(--gray);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Cairo', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    color:var(--gray);
+  }
+  .option.selected .letter{
+    background:var(--red);
+    border-color:var(--red);
+    color:#fff;
+  }
+
+  .nav-row{ margin-top:auto; padding-top:10px; }
+
+  /* شاشة النتيجة */
+  .result-card{
+    background:var(--red-tint);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:36px 26px;
+    text-align:center;
+    margin-top:6px;
+  }
+  .score-ring{
+    width:140px; height:140px;
+    border-radius:50%;
+    background:conic-gradient(var(--red) calc(var(--pct,0) * 1%), var(--line) 0);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 22px;
+  }
+  .score-ring-inner{
+    width:112px; height:112px;
+    border-radius:50%;
+    background:#fff;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+  .score-ring-inner .num{
+    font-family:'Cairo', sans-serif;
+    font-weight:800;
+    font-size:28px;
+    color:var(--red);
+  }
+  .score-ring-inner .den{
+    font-size:12px;
+    color:var(--gray);
+  }
+  .result-name{
+    font-family:'Cairo', sans-serif;
+    font-weight:700;
+    font-size:19px;
+    margin-bottom:6px;
+  }
+  .result-msg{
+    color:var(--gray);
+    font-size:14.5px;
+    line-height:1.9;
+    margin-bottom:8px;
+  }
+
+  footer{
+    width:100%;
+    max-width:560px;
+    text-align:center;
+    padding:18px 20px 30px;
+    color:var(--gray);
+    font-size:12px;
+  }
+
+  .disclaimer-inline{
+    margin-top:14px;
+    font-size:12.5px;
+    line-height:1.8;
+    color:var(--red-dark);
+    background:var(--red-tint);
+    border:1px solid #F3D3D8;
+    border-radius:10px;
+    padding:10px 12px;
+  }
+
+  /* النافذة المنبثقة الترحيبية */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(26,26,26,0.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:20px;
+  }
+  .modal-box{
+    background:#fff;
+    border-radius:20px;
+    max-width:420px;
+    width:100%;
+    padding:30px 26px;
+    text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,0.25);
+  }
+  .modal-icon{
+    font-size:38px;
+    margin-bottom:14px;
+  }
+  .modal-box h2{
+    font-family:'Cairo', sans-serif;
+    font-weight:800;
+    font-size:19px;
+    margin-bottom:12px;
+    color:var(--red-dark);
+  }
+  .modal-box p{
+    font-size:14.5px;
+    line-height:1.9;
+    color:var(--ink);
+    margin-bottom:22px;
+  }
+  .modal-box .btn-primary{ margin-top:0; }
+
+  /* علامة مائية في شاشة النتيجة */
+  .result-card{ position:relative; overflow:hidden; }
+  .watermark{
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%) rotate(-28deg);
+    font-family:'Cairo', sans-serif;
+    font-weight:800;
+    font-size:64px;
+    color:rgba(200,16,46,0.07);
+    white-space:nowrap;
+    pointer-events:none;
+    user-select:none;
+    z-index:0;
+  }
+  .result-card > *:not(.watermark){ position:relative; z-index:1; }
+
+  @media (max-width:400px){
+    .hero-card, .result-card{ padding:28px 18px; }
+    .watermark{ font-size:44px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">⚠️ نسخة تجريبية — النتائج لأغراض العرض فقط ولا تُعتمد طبياً</div>
+
+<div class="modal-overlay" id="introModal">
+  <div class="modal-box">
+    <div class="modal-icon">⭕</div>
+    <h2>تنبيه هام قبل البدء</h2>
+    <p>هذا التطبيق في مرحلة تجريبية ويُستخدم فقط لاختبار الموقع. الأسئلة والنتائج لأغراض العرض والتعليم العام، ولا تُعتبر بديلاً عن تدريب إسعافي معتمد أو استشارة طبية.</p>
+    <button class="btn-primary" id="modalCloseBtn">فهمت، متابعة</button>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="logo-icon">⭕</div>
+  <div class="brand">إنقاذ</div>
+</div>
+
+<main>
+  <div class="tagline">طور مهارتك في إنقاذ الأرواح</div>
+
+  <!-- شاشة إدخال الاسم -->
+  <section class="screen active" id="screen-name">
+    <div class="hero-card">
+      <h1>اختبار الإسعافات الأولية</h1>
+      <p>أجب عن 7 أسئلة لتقييم معرفتك بأساسيات الإسعاف، ثم حمّل نتيجتك كملف PDF.</p>
+      <input type="text" id="nameInput" placeholder="أدخل اسمك الكامل">
+      <button class="btn-primary" id="startBtn" disabled>ابدأ الاختبار</button>
+      <p class="disclaimer-inline">⚠️ هذا اختبار تجريبي لغرض تجربة الموقع فقط، ولا يُعتمد عليه كمصدر تدريب إسعافي معتمد.</p>
+    </div>
+  </section>
+
+  <!-- شاشة الاختبار -->
+  <section class="screen" id="screen-quiz">
+    <div class="progress-row">
+      <span id="progressLabel">السؤال 1 من 7</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="question-box">
+      <div class="q-number" id="qNumber">1</div>
+      <div class="q-text" id="qText"></div>
+    </div>
+
+    <div class="options" id="optionsList"></div>
+
+    <div class="nav-row">
+      <button class="btn-primary" id="nextBtn" disabled>التالي</button>
+    </div>
+  </section>
+
+  <!-- شاشة النتيجة -->
+  <section class="screen" id="screen-result">
+    <div class="result-card">
+      <div class="watermark">تجريبي</div>
+      <div class="score-ring" id="scoreRing" style="--pct:0">
+        <div class="score-ring-inner">
+          <div class="num" id="scoreNum">0/7</div>
+          <div class="den">النتيجة</div>
+        </div>
+      </div>
+      <div class="result-name" id="resultName"></div>
+      <div class="result-msg" id="resultMsg"></div>
+    </div>
+    <button class="btn-primary" id="downloadBtn">تحميل النتيجة PDF</button>
+    <button class="btn-secondary" id="retryBtn">إعادة الاختبار</button>
+  </section>
+</main>
+
+<footer>هذا الموقع تجريبي فقط — تطبيق تدريبي لأغراض تعليمية</footer>
+
+<script>
+const questions = [
+  {
+    text: "صادفت شخصاً يتعرض لصدمة كهربائية وما زال ملامساً للمصدر الكهربائي، ما أول شيء تقوم به؟",
+    options: [
+      "إمساك المصاب وسحبه بيدك فوراً.",
+      "فصل التيار الكهربائي أولاً أو إبعاد المصاب بأداة عازلة وجافة (مثل الخشب).",
+      "رش المصاب بالماء لإطفاء أثر الكهرباء.",
+      "البدء فوراً بالإنعاش القلبي الرئوي والمصاب ملامس للتيار."
+    ],
+    answer: 1
+  },
+  {
+    text: "ما هو الإجراء الأولي الصحيح للتعامل مع الحروق الحرارية البسيطة والمتوسطة (مثل حرق الماء الساخن)؟",
+    options: [
+      "وضع الثلج المباشر على الحرق لتبريده بسرعة.",
+      "وضع معجون الأسنان أو الزبدة على منطقة الحرق.",
+      "سكب ماء جاري فاتر أو بارد على الحرق لمدة 15 دقيقة.",
+      "فتح البثور المائية لتفريغ السوائل منها."
+    ],
+    answer: 2
+  },
+  {
+    text: "ما هي الطريقة الصحيحة لإيقاف نزيف الأنف (الرعاف)؟",
+    options: [
+      "إمالة الرأس للخلف قدر الإمكان والضغط على أعلى الأنف.",
+      "إمالة الرأس للأمام قليلاً والضغط على الجزء اللين من الأنف.",
+      "الاستلقاء كاملاً على الظهر مع وضع وسادة تحت الرأس.",
+      "وضع قطعة قطن داخل الأذن وإمالة الرأس للجانب."
+    ],
+    answer: 1
+  },
+  {
+    text: 'متى يتم وضع المصاب في "وضع الإفاقة" (الاستلقاء الجانبي الآمن)؟',
+    options: [
+      "عندما يكون فاقداً للوعي ولكنه يتنفس بشكل طبيعي ولديه نبض.",
+      "عندما يكون متوقف التنفس والقلب.",
+      "عندما يشتبه بوجود كسر في الرقبة أو العمود الفقري.",
+      "عندما يعاني من نزيف شديد في البطن."
+    ],
+    answer: 0
+  },
+  {
+    text: "ما هو التصرف الصحيح عند التعامل مع شخص يمر بنوبة صرع (تشنجات)؟",
+    options: [
+      "وضع جسم صلب أو ملعقة في فمه لمنعه من عض لسانه.",
+      "حماية رأسه وإبعاد الأشياء الحادة عنه دون تقييد حركة جسمه.",
+      "تثبيت يديه وقدميه بقوة لإيقاف التشنج.",
+      "رش الماء البارد على وجهه لإيقاف النوبة فوراً."
+    ],
+    answer: 1
+  },
+  {
+    text: "ما هي الوظيفة الأساسية لجهاز إزالة الرجفان الخارجي الآلي (AED)؟",
+    options: [
+      "قياس مستوى السكر في الدم بدقة.",
+      "تحليل إيقاع القلب وإعطاء صدمة كهربائية إذا لزم الأمر لإعادة النبض.",
+      "ضخ الأكسجين تلقائياً إلى الرئتين دون الحاجة لتنفس اصطناعي.",
+      "خفض ضغط الدم المرتفع لدى المصاب."
+    ],
+    answer: 1
+  },
+  {
+    text: "عند اضطرارك لاستخدام العاصبة الشريانية (Tourniquet) لإيقاف نزيف حاد يهدد الحياة في أحد الأطراف، ما هو التصرف الصحيح والآمن المتعلق بكتابة الوقت والتعامل مع العاصبة بعد ربطها؟",
+    options: [
+      "كتابة الوقت التقديري لوقوع الحادث على ورقة ووضعها في جيب المصاب، مع إرخاء العاصبة كل 15 دقيقة لدقيقة واحدة.",
+      "كتابة وقت التركيب الدقيق بوضوح على العاصبة أو على جبهة المصاب، وعدم فكها أو إرخائها مطلقاً لحين وصول الطاقم الطبي.",
+      "عدم كتابة الوقت إذا كانت سيارة الإسعاف قريبة، ولكن يجب فك العاصبة قليلاً كل 20 دقيقة لتجنب بتر الطرف."
+    ],
+    answer: 1
+  }
+];
+
+const letters = ["أ","ب","ج","د"];
+let userName = "";
+let current = 0;
+let selected = null;
+let answers = new Array(questions.length).fill(null);
+
+document.getElementById('modalCloseBtn').addEventListener('click', () => {
+  document.getElementById('introModal').style.display = 'none';
+});
+
+const nameInput = document.getElementById('nameInput');
+const startBtn = document.getElementById('startBtn');
+
+nameInput.addEventListener('input', () => {
+  startBtn.disabled = nameInput.value.trim().length === 0;
+});
+nameInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter' && !startBtn.disabled) startBtn.click();
+});
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+startBtn.addEventListener('click', () => {
+  userName = nameInput.value.trim();
+  if(!userName) return;
+  showScreen('screen-quiz');
+  renderQuestion();
+});
+
+function renderQuestion(){
+  const q = questions[current];
+  selected = answers[current];
+
+  document.getElementById('progressLabel').textContent = `السؤال ${current + 1} من ${questions.length}`;
+  const pct = Math.round(((current) / questions.length) * 100);
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('qNumber').textContent = current + 1;
+  document.getElementById('qText').textContent = q.text;
+
+  const list = document.getElementById('optionsList');
+  list.innerHTML = '';
+  q.options.forEach((opt, idx) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (selected === idx ? ' selected' : '');
+    div.innerHTML = `<span class="letter">${letters[idx]}</span><span>${opt}</span>`;
+    div.addEventListener('click', () => {
+      answers[current] = idx;
+      selected = idx;
+      renderQuestion();
+    });
+    list.appendChild(div);
+  });
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.disabled = selected === null;
+  nextBtn.textContent = current === questions.length - 1 ? 'عرض النتيجة' : 'التالي';
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if(answers[current] === null) return;
+  if(current < questions.length - 1){
+    current++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+});
+
+let finalScore = 0;
+
+function showResult(){
+  finalScore = 0;
+  questions.forEach((q, i) => {
+    if(answers[i] === q.answer) finalScore++;
+  });
+  const pct = Math.round((finalScore / questions.length) * 100);
+
+  document.getElementById('scoreRing').style.setProperty('--pct', pct);
+  document.getElementById('scoreNum').textContent = `${finalScore}/${questions.length}`;
+  document.getElementById('resultName').textContent = userName;
+
+  let msg = '';
+  if(pct >= 85) msg = 'ممتاز! لديك أساس قوي جداً في الإسعافات الأولية.';
+  else if(pct >= 60) msg = 'جيد! معرفتك جيدة لكن هناك مجال للتحسن.';
+  else msg = 'يُنصح بمراجعة أساسيات الإسعافات الأولية مجدداً.';
+  document.getElementById('resultMsg').textContent = msg;
+
+  showScreen('screen-result');
+}
+
+document.getElementById('retryBtn').addEventListener('click', () => {
+  current = 0;
+  answers = new Array(questions.length).fill(null);
+  nameInput.value = '';
+  startBtn.disabled = true;
+  showScreen('screen-name');
+});
+
+document.getElementById('downloadBtn').addEventListener('click', async () => {
+  const downloadBtn = document.getElementById('downloadBtn');
+  const originalLabel = downloadBtn.textContent;
+  downloadBtn.disabled = true;
+  downloadBtn.textContent = 'جاري تجهيز الملف...';
+
+  try {
+    if(!window.jspdf || !window.jspdf.jsPDF){
+      throw new Error('مكتبة PDF لم تُحمّل بعد. تحقق من اتصال الإنترنت وأعد المحاولة.');
+    }
+
+    await document.fonts.ready;
+
+    const scale = 3;
+    const pageW = 595.28, pageH = 841.89; // A4 بالنقاط
+
+    const RED = '#C8102E';
+    const RED_DARK = '#8E0B20';
+    const RED_TINT = '#FDF1F2';
+    const INK = '#1A1A1A';
+    const GRAY = '#8A8F98';
+    const LINE = '#EFE3E4';
+
+  function makeCanvas(){
+    const canvas = document.createElement('canvas');
+    canvas.width = pageW * scale;
+    canvas.height = pageH * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    return { canvas, ctx };
+  }
+
+  function roundRect(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function truncateText(ctx, text, maxWidth){
+    if(ctx.measureText(text).width <= maxWidth) return text;
+    let t = text;
+    while(t.length > 1 && ctx.measureText(t + '…').width > maxWidth){
+      t = t.slice(0, -1);
+    }
+    return t + '…';
+  }
+
+  function wrapText(ctx, text, maxWidth, maxLines){
+    const words = text.split(' ');
+    const lines = [];
+    let line = '';
+    for(const w of words){
+      const test = line ? line + ' ' + w : w;
+      if(ctx.measureText(test).width > maxWidth && line){
+        lines.push(line);
+        line = w;
+        if(lines.length === maxLines - 1){
+          break;
+        }
+      } else {
+        line = test;
+      }
+    }
+    if(line) lines.push(line);
+    if(lines.length === maxLines && words.join(' ') !== lines.join(' ')){
+      lines[maxLines - 1] = truncateText(ctx, lines[maxLines - 1], maxWidth);
+    }
+    return lines.slice(0, maxLines);
+  }
+
+  // رأس الصفحة المشترك (نفس الهوية البصرية في الصفحتين)
+  function drawHeader(ctx, subtitle){
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, pageW, pageH);
+
+    // علامة مائية قطرية
+    ctx.save();
+    ctx.translate(pageW/2, pageH/2);
+    ctx.rotate(-Math.PI/6);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '800 40px Cairo';
+    ctx.fillStyle = 'rgba(200,16,46,0.06)';
+    for(let i = -2; i <= 2; i++){
+      ctx.fillText('نسخة تجريبية', 0, i * 130);
+    }
+    ctx.restore();
+
+    // شريط علوي أحمر بتدرج
+    const grad = ctx.createLinearGradient(0, 0, pageW, 0);
+    grad.addColorStop(0, RED_DARK);
+    grad.addColorStop(1, RED);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, pageW, 130);
+
+    ctx.save();
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(pageW - 60, 30, 90, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(60, 110, 60, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '46px Tajawal';
+    ctx.fillText('⭕', pageW/2 - 78, 65);
+    ctx.font = '800 30px Cairo';
+    ctx.fillText('إنقاذ', pageW/2 + 8, 65);
+
+    ctx.font = '600 15px Tajawal';
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.fillText(subtitle, pageW/2, 100);
+  }
+
+  function drawFooter(ctx){
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = GRAY;
+    ctx.font = '400 11px Tajawal';
+    ctx.fillText('تطبيق تدريبي لأغراض تعليمية فقط', pageW/2, pageH - 22);
+  }
+
+  const pct = Math.round((finalScore / questions.length) * 100);
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-GB');
+  const timeStr = now.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+
+  /* ===================== الصفحة الأولى: النتيجة ===================== */
+  const page1 = makeCanvas();
+  const ctx1 = page1.ctx;
+  drawHeader(ctx1, 'نتيجة اختبار الإسعافات الأولية');
+
+  const cardX = 60, cardY = 165, cardW = pageW - 120, cardH = 480;
+  ctx1.save();
+  ctx1.shadowColor = 'rgba(0,0,0,0.08)';
+  ctx1.shadowBlur = 30;
+  ctx1.shadowOffsetY = 10;
+  ctx1.fillStyle = '#ffffff';
+  roundRect(ctx1, cardX, cardY, cardW, cardH, 24);
+  ctx1.fill();
+  ctx1.restore();
+
+  ctx1.strokeStyle = LINE;
+  ctx1.lineWidth = 1.5;
+  roundRect(ctx1, cardX, cardY, cardW, cardH, 24);
+  ctx1.stroke();
+
+  const ringCx = pageW/2, ringCy = cardY + 150, ringR = 78;
+
+  ctx1.lineWidth = 16;
+  ctx1.strokeStyle = LINE;
+  ctx1.beginPath();
+  ctx1.arc(ringCx, ringCy, ringR, 0, Math.PI*2);
+  ctx1.stroke();
+
+  ctx1.lineWidth = 16;
+  ctx1.strokeStyle = RED;
+  ctx1.lineCap = 'round';
+  const startAngle = -Math.PI/2;
+  const endAngle = startAngle + (Math.PI*2) * (pct/100);
+  ctx1.beginPath();
+  ctx1.arc(ringCx, ringCy, ringR, startAngle, endAngle);
+  ctx1.stroke();
+
+  ctx1.fillStyle = '#ffffff';
+  ctx1.beginPath();
+  ctx1.arc(ringCx, ringCy, ringR - 22, 0, Math.PI*2);
+  ctx1.fill();
+
+  ctx1.fillStyle = RED;
+  ctx1.font = '800 34px Cairo';
+  ctx1.fillText(`${finalScore}/${questions.length}`, ringCx, ringCy - 6);
+  ctx1.fillStyle = GRAY;
+  ctx1.font = '500 13px Tajawal';
+  ctx1.fillText(`${pct}٪`, ringCx, ringCy + 20);
+
+  ctx1.fillStyle = INK;
+  ctx1.font = '700 22px Cairo';
+  ctx1.fillText(userName || '—', pageW/2, ringCy + 130);
+  ctx1.fillStyle = GRAY;
+  ctx1.font = '500 14px Tajawal';
+  ctx1.fillText('اسم المشارك', pageW/2, ringCy + 155);
+
+  ctx1.strokeStyle = LINE;
+  ctx1.lineWidth = 1.2;
+  ctx1.beginPath();
+  ctx1.moveTo(cardX + 40, ringCy + 190);
+  ctx1.lineTo(cardX + cardW - 40, ringCy + 190);
+  ctx1.stroke();
+
+  const badgeY = ringCy + 220;
+  const badgeText = '⚠  هذا الاختبار لتجريب الموقع فقط';
+  ctx1.font = '700 17px Tajawal';
+  const textW = ctx1.measureText(badgeText).width;
+  const badgeW = textW + 70, badgeH = 48;
+  ctx1.save();
+  ctx1.shadowColor = 'rgba(200,16,46,0.25)';
+  ctx1.shadowBlur = 16;
+  ctx1.shadowOffsetY = 4;
+  ctx1.fillStyle = RED_DARK;
+  roundRect(ctx1, pageW/2 - badgeW/2, badgeY - badgeH/2, badgeW, badgeH, 24);
+  ctx1.fill();
+  ctx1.restore();
+  ctx1.fillStyle = '#ffffff';
+  ctx1.fillText(badgeText, pageW/2, badgeY + 1);
+
+  ctx1.fillStyle = GRAY;
+  ctx1.font = '500 13px Tajawal';
+  ctx1.fillText(`التاريخ: ${dateStr}      الوقت: ${timeStr}`, pageW/2, cardY + cardH - 30);
+
+  drawFooter(ctx1);
+
+  /* ===================== الصفحة الثانية: تفاصيل الأسئلة ===================== */
+  const page2 = makeCanvas();
+  const ctx2 = page2.ctx;
+  drawHeader(ctx2, 'تفاصيل الأسئلة والإجابات الصحيحة');
+
+  const listX = 45, listTop = 148, listW = pageW - 90;
+  const rowGap = 8;
+  const rowH = (pageH - listTop - 40 - rowGap * (questions.length - 1)) / questions.length;
+
+  questions.forEach((q, i) => {
+    const y = listTop + i * (rowH + rowGap);
+    const userIdx = answers[i];
+    const isCorrect = userIdx === q.answer;
+
+    ctx2.save();
+    ctx2.shadowColor = 'rgba(0,0,0,0.06)';
+    ctx2.shadowBlur = 14;
+    ctx2.shadowOffsetY = 4;
+    ctx2.fillStyle = '#ffffff';
+    roundRect(ctx2, listX, y, listW, rowH, 14);
+    ctx2.fill();
+    ctx2.restore();
+
+    ctx2.strokeStyle = isCorrect ? LINE : '#F3D3D8';
+    ctx2.lineWidth = 1.2;
+    roundRect(ctx2, listX, y, listW, rowH, 14);
+    ctx2.stroke();
+
+    // شريط جانبي يمين يدل على الحالة
+    ctx2.fillStyle = isCorrect ? RED_TINT : RED_DARK;
+    roundRect(ctx2, listX + listW - 34, y, 34, rowH, 14);
+    ctx2.fill();
+    ctx2.fillRect(listX + listW - 34, y, 20, rowH); // تربيع الجانب الداخلي
+    ctx2.direction = 'ltr';
+    ctx2.textAlign = 'center';
+    ctx2.textBaseline = 'middle';
+    ctx2.font = '800 16px Cairo';
+    ctx2.fillStyle = isCorrect ? RED : '#ffffff';
+    ctx2.fillText(isCorrect ? '✓' : '✗', listX + listW - 17, y + rowH/2);
+
+    // رقم السؤال
+    ctx2.direction = 'rtl';
+    ctx2.textAlign = 'center';
+    const numCx = listX + listW - 34 - 24;
+    ctx2.fillStyle = RED;
+    ctx2.beginPath();
+    ctx2.arc(numCx, y + 22, 13, 0, Math.PI*2);
+    ctx2.fill();
+    ctx2.fillStyle = '#ffffff';
+    ctx2.font = '800 13px Cairo';
+    ctx2.fillText(String(i + 1), numCx, y + 23);
+
+    // نص السؤال
+    const textRight = numCx - 22;
+    const textMaxWidth = textRight - (listX + 18);
+    ctx2.textAlign = 'right';
+    ctx2.fillStyle = INK;
+    ctx2.font = '700 11.5px Cairo';
+    const qLines = wrapText(ctx2, q.text, textMaxWidth, 2);
+    qLines.forEach((line, li) => {
+      ctx2.fillText(line, textRight, y + 16 + li * 15);
+    });
+
+    const answersY = y + 16 + qLines.length * 15 + 10;
+
+    ctx2.font = '600 10.5px Tajawal';
+    ctx2.fillStyle = isCorrect ? INK : RED_DARK;
+    const userAnsText = userIdx === null
+      ? 'لم تتم الإجابة'
+      : `إجابتك: ${letters[userIdx]}) ${truncateText(ctx2, q.options[userIdx], textMaxWidth - 55)}`;
+    ctx2.fillText(userAnsText, textRight, answersY);
+
+    if(!isCorrect){
+      ctx2.fillStyle = GRAY;
+      ctx2.font = '600 10.5px Tajawal';
+      const correctText = `الصحيحة: ${letters[q.answer]}) ${truncateText(ctx2, q.options[q.answer], textMaxWidth - 55)}`;
+      ctx2.fillText(correctText, textRight, answersY + 15);
+    }
+  });
+
+  drawFooter(ctx2);
+
+  /* ===================== تجميع ملف PDF ===================== */
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  doc.addImage(page1.canvas.toDataURL('image/png', 1.0), 'PNG', 0, 0, pageW, pageH);
+  doc.addPage();
+  doc.addImage(page2.canvas.toDataURL('image/png', 1.0), 'PNG', 0, 0, pageW, pageH);
+
+  const fileName = `first-aid-result-${(userName || 'user').replace(/\s+/g,'-')}.pdf`;
+
+  // نحاول فتح الملف في نافذة/تبويب جديد أولاً (أكثر ثباتاً داخل بيئات المعاينة المعزولة)
+  let openedInNewTab = false;
+  try {
+    const blob = doc.output('blob');
+    const blobUrl = URL.createObjectURL(blob);
+    const newWindow = window.open(blobUrl, '_blank');
+    if(newWindow){
+      openedInNewTab = true;
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+    }
+  } catch(openErr){
+    console.warn('تعذر فتح الملف في تبويب جديد:', openErr);
+  }
+
+  // كحل احتياطي، نحاول أيضاً التحميل المباشر
+  if(!openedInNewTab){
+    doc.save(fileName);
+  }
+
+  } catch(err){
+    console.error('خطأ أثناء توليد ملف PDF:', err);
+    alert('حدث خطأ أثناء إنشاء ملف PDF. إذا استمرت المشكلة، جرّب فتح الملف مباشرة في متصفح خارج نافذة المعاينة.\n\nتفاصيل الخطأ: ' + (err && err.message ? err.message : err));
+  } finally {
+    downloadBtn.disabled = false;
+    downloadBtn.textContent = originalLabel;
+  }
+});
+</script>
+
+</body>
+</html>
